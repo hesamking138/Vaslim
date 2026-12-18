@@ -1,26 +1,56 @@
 using System.Collections.ObjectModel;
+using Vaslim.Helpers;
 using Vaslim.Services;
 
 namespace Vaslim.ViewModels;
 
 /// <summary>
-/// Live site monitor. One shared instance feeds both the Windows sidebar and the Android "Live Monitor" tab.
+/// Live site monitor. One shared instance feeds both the desktop sidebar and the phone "Monitor" tab.
 /// </summary>
-public sealed class MonitorViewModel : ObservableObject
+public sealed class MonitorViewModel : LocalizedViewModel
 {
     private static readonly TimeSpan PollInterval = TimeSpan.FromSeconds(30);
 
     private readonly ISiteMonitorService _monitorService;
     private CancellationTokenSource? _cts;
 
-    public MonitorViewModel(ISiteMonitorService monitorService)
+    public MonitorViewModel(ISiteMonitorService monitorService, ILocalizationService localization)
+        : base(localization)
     {
         _monitorService = monitorService;
         Sites = new ObservableCollection<SiteStatusViewModel>(
-            monitorService.Sites.Select(s => new SiteStatusViewModel(s)));
+            monitorService.Sites.Select(s => new SiteStatusViewModel(s, localization)));
     }
 
     public ObservableCollection<SiteStatusViewModel> Sites { get; }
+
+    public string SummaryText
+    {
+        get
+        {
+            int known = Sites.Count(s => s.State != SiteState.Unknown);
+            if (known == 0)
+                return L["Monitor_Checking"];
+
+            int online = Sites.Count(s => s.State == SiteState.Online);
+            return L.Format("Monitor_Summary", online, Sites.Count);
+        }
+    }
+
+    public Color SummaryColor
+    {
+        get
+        {
+            int known = Sites.Count(s => s.State != SiteState.Unknown);
+            if (known == 0)
+                return AppColors.Running;
+
+            int online = Sites.Count(s => s.State == SiteState.Online);
+            if (online == Sites.Count) return AppColors.Good;
+            if (online == 0) return AppColors.Bad;
+            return AppColors.Warn;
+        }
+    }
 
     /// <summary>Starts polling. Safe to call repeatedly.</summary>
     public void Start()
@@ -37,6 +67,13 @@ public sealed class MonitorViewModel : ObservableObject
         _cts?.Cancel();
         _cts?.Dispose();
         _cts = null;
+    }
+
+    protected override void OnLanguageChanged()
+    {
+        foreach (var site in Sites)
+            site.Refresh();
+        OnPropertyChanged(nameof(SummaryText));
     }
 
     private async Task PollLoopAsync(CancellationToken ct)
@@ -59,7 +96,11 @@ public sealed class MonitorViewModel : ObservableObject
         Task.WhenAll(Sites.ToList().Select(async site =>
         {
             bool alive = await _monitorService.IsAliveAsync(site.Url, ct);
-            if (!ct.IsCancellationRequested)
-                site.SetOnline(alive);
+            if (ct.IsCancellationRequested)
+                return;
+
+            site.SetOnline(alive);
+            OnPropertyChanged(nameof(SummaryText));
+            OnPropertyChanged(nameof(SummaryColor));
         }));
 }

@@ -45,10 +45,11 @@
 		<MauiIcon Include="Resources\AppIcon\icon.png" />
 		<MauiIcon Include="Platforms\Android\Resources\drawable\splash.png" />
 		<!-- Splash Screen -->
-		<MauiSplashScreen Include="Platforms\Android\Resources\drawable\splash.png" Color="#0A0A0C" BaseSize="128,128" />
+		<MauiSplashScreen Include="Platforms\Android\Resources\drawable\splash.png" Color="#0B0F17" BaseSize="128,128" />
 
 		<!-- Images -->
 		<MauiImage Include="Resources\Images\*" />
+		<MauiImage Update="Resources\Images\icon_*.svg" BaseSize="24,24" />
 
 		<!-- Custom Fonts -->
 		<MauiFont Include="Resources\Fonts\*" />

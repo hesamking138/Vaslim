@@ -4,7 +4,7 @@ using Vaslim.Services;
 
 namespace Vaslim.ViewModels;
 
-public sealed class GamePingViewModel : ObservableObject
+public sealed class GamePingViewModel : LocalizedViewModel
 {
     private static readonly TimeSpan PingInterval = TimeSpan.FromSeconds(3);
 
@@ -15,16 +15,17 @@ public sealed class GamePingViewModel : ObservableObject
     private bool _isMenuOpen;
     private CancellationTokenSource? _cts;
 
-    public GamePingViewModel(IGameCatalog catalog, IPingService pingService)
+    public GamePingViewModel(IGameCatalog catalog, IPingService pingService, ILocalizationService localization)
+        : base(localization)
     {
         _pingService = pingService;
 
         Categories = new ObservableCollection<GameCategory>(catalog.GetCategories());
 
-        // Built once so a game keeps its last ping values when you switch away and back.
+        // Built once so a service keeps its last ping values when you switch away and back.
         _serversByGame = Categories.ToDictionary(
             c => c.GameTitle,
-            c => c.Servers.Select(s => new GameServerViewModel(s)).ToList());
+            c => c.Servers.Select(s => new GameServerViewModel(s, localization)).ToList());
 
         ToggleMenuCommand = new RelayCommand(() => IsMenuOpen = !IsMenuOpen);
         CloseMenuCommand = new RelayCommand(() => IsMenuOpen = false);
@@ -32,7 +33,7 @@ public sealed class GamePingViewModel : ObservableObject
 
     public ObservableCollection<GameCategory> Categories { get; }
 
-    /// <summary>Servers of the selected game.</summary>
+    /// <summary>Endpoints of the selected service.</summary>
     public ObservableCollection<GameServerViewModel> Servers { get; } = new();
 
     public GameCategory? SelectedCategory
@@ -52,17 +53,42 @@ public sealed class GamePingViewModel : ObservableObject
             OnPropertyChanged(nameof(IsGameSelected));
             OnPropertyChanged(nameof(ShowEmptyState));
             OnPropertyChanged(nameof(HeaderText));
+            OnPropertyChanged(nameof(EndpointsText));
+            RefreshSummary();
         }
     }
 
     public bool IsGameSelected => SelectedCategory is not null;
     public bool ShowEmptyState => SelectedCategory is null;
 
-    public string HeaderText => SelectedCategory is null
-        ? "// SELECT_A_GAME"
-        : $"// {SelectedCategory.GameTitle}_SERVERS";
+    public string HeaderText => SelectedCategory?.GameTitle ?? L["Servers_Select"];
 
-    /// <summary>Phone only: the "island" game picker overlay.</summary>
+    public string EndpointsText => SelectedCategory is null
+        ? string.Empty
+        : L.Format("Servers_Endpoints", Servers.Count);
+
+    public string SummaryText
+    {
+        get
+        {
+            if (SelectedCategory is null || Servers.Count == 0)
+                return string.Empty;
+
+            var measured = Servers.Where(s => s.HasResult).ToList();
+            if (measured.Count == 0)
+                return L["Servers_Measuring"];
+
+            var reachable = measured.Where(s => s.PingValue >= 0).ToList();
+            if (reachable.Count == 0)
+                return L["Servers_AllDown"];
+
+            int best = reachable.Min(s => s.PingValue);
+            int average = (int)Math.Round(reachable.Average(s => s.PingValue));
+            return L.Format("Servers_Summary", best, average);
+        }
+    }
+
+    /// <summary>Phone only: the bottom-sheet service picker.</summary>
     public bool IsMenuOpen
     {
         get => _isMenuOpen;
@@ -90,6 +116,19 @@ public sealed class GamePingViewModel : ObservableObject
         _cts = null;
     }
 
+    protected override void OnLanguageChanged()
+    {
+        foreach (var servers in _serversByGame.Values)
+            foreach (var server in servers)
+                server.Refresh();
+
+        OnPropertyChanged(nameof(HeaderText));
+        OnPropertyChanged(nameof(EndpointsText));
+        RefreshSummary();
+    }
+
+    private void RefreshSummary() => OnPropertyChanged(nameof(SummaryText));
+
     private async Task PingLoopAsync(CancellationToken ct)
     {
         try
@@ -105,6 +144,7 @@ public sealed class GamePingViewModel : ObservableObject
                         if (!ct.IsCancellationRequested)
                             server.ApplyLatency((int)latency);
                     }));
+                    RefreshSummary();
                 }
 
                 await Task.Delay(PingInterval, ct);

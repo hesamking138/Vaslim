@@ -5,9 +5,24 @@
              xmlns:views="clr-namespace:Vaslim.Views"
              x:Class="Vaslim.Views.MonitorPage"
              x:DataType="vm:MonitorViewModel"
-             Title="Live Monitor"
-             FlowDirection="LeftToRight"
-             BackgroundColor="#0A0A0C">
+             Title="Monitor"
+             BackgroundColor="{StaticResource AppBg}">
 
-    <views:MonitorView />
+    <Grid RowDefinitions="Auto,*">
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="12" Padding="20,24,20,12">
+            <VerticalStackLayout Spacing="2">
+                <Label Text="{Binding L[Monitor_Title]}" Style="{StaticResource PageTitle}" />
+                <Label Text="{Binding L[Monitor_Subtitle]}" Style="{StaticResource PageSubtitle}" />
+            </VerticalStackLayout>
+
+            <Border Grid.Column="1" Style="{StaticResource Pill}">
+                <HorizontalStackLayout Spacing="8">
+                    <Ellipse WidthRequest="8" HeightRequest="8" VerticalOptions="Center" Fill="{Binding SummaryColor}" />
+                    <Label Text="{Binding SummaryText}" FontSize="12" VerticalOptions="Center" />
+                </HorizontalStackLayout>
+            </Border>
+        </Grid>
+
+        <views:MonitorView Grid.Row="1" Margin="20,4,20,16" />
+    </Grid>
 </ContentPage>

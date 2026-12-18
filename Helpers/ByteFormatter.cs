@@ -1,10 +1,13 @@
+using System.Globalization;
+
 namespace Vaslim.Helpers;
 
 public static class ByteFormatter
 {
     private static readonly string[] Suffixes = { "B", "KB", "MB", "GB", "TB" };
 
-    public static string Format(long bytes)
+    /// <summary>Splits a byte count into a number and a unit, e.g. ("12.4", "MB").</summary>
+    public static (string Value, string Unit) Split(long bytes)
     {
         double value = bytes;
         int i = 0;
@@ -13,6 +16,10 @@ public static class ByteFormatter
             value /= 1024;
             i++;
         }
-        return i == 0 ? $"{value:F0} {Suffixes[i]}" : $"{value:F1} {Suffixes[i]}";
+
+        string text = i == 0
+            ? value.ToString("F0", CultureInfo.InvariantCulture)
+            : value.ToString("F1", CultureInfo.InvariantCulture);
+        return (text, Suffixes[i]);
     }
 }

@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!-- ============ PALETTE: deep navy + blue ============ -->
+    <Color x:Key="AppBg">#0B0F17</Color>
+    <Color x:Key="AppSurface">#111826</Color>
+    <Color x:Key="AppSurfaceRaised">#172033</Color>
+    <Color x:Key="AppBorder">#1F2B40</Color>
+    <Color x:Key="AppPrimary">#3B82F6</Color>
+    <Color x:Key="AppPrimaryHover">#4F8FF7</Color>
+    <Color x:Key="AppPrimaryPressed">#2563EB</Color>
+    <Color x:Key="AppPrimaryDisabled">#1B2F55</Color>
+    <Color x:Key="AppPrimaryLight">#60A5FA</Color>
+    <Color x:Key="AppPrimarySoft">#13264A</Color>
+    <Color x:Key="AppText">#E6EDF7</Color>
+    <Color x:Key="AppTextSecondary">#94A3B8</Color>
+    <Color x:Key="AppTextMuted">#64748B</Color>
+    <Color x:Key="AppSuccess">#34D399</Color>
+    <Color x:Key="AppWarning">#FBBF24</Color>
+    <Color x:Key="AppDanger">#F87171</Color>
+
+    <SolidColorBrush x:Key="AppBgBrush" Color="{StaticResource AppBg}" />
+    <SolidColorBrush x:Key="AppSurfaceBrush" Color="{StaticResource AppSurface}" />
+    <SolidColorBrush x:Key="AppSurfaceRaisedBrush" Color="{StaticResource AppSurfaceRaised}" />
+    <SolidColorBrush x:Key="AppBorderBrush" Color="{StaticResource AppBorder}" />
+    <SolidColorBrush x:Key="AppPrimaryBrush" Color="{StaticResource AppPrimary}" />
+    <SolidColorBrush x:Key="AppPrimarySoftBrush" Color="{StaticResource AppPrimarySoft}" />
+
+    <!-- ============ FONTS (swapped to Vazirmatn when the language is Farsi) ============ -->
+    <x:String x:Key="AppFontRegular">OpenSansRegular</x:String>
+    <x:String x:Key="AppFontSemibold">OpenSansSemibold</x:String>
+    <OnPlatform x:Key="FontMono" x:TypeArguments="x:String">
+        <On Platform="Android" Value="monospace" />
+        <On Platform="WinUI" Value="Consolas" />
+        <On Platform="iOS, MacCatalyst" Value="Menlo" />
+    </OnPlatform>
+
+    <!-- ============ TEXT ============ -->
+    <Style TargetType="Label">
+        <Setter Property="TextColor" Value="{StaticResource AppText}" />
+        <Setter Property="FontFamily" Value="{DynamicResource AppFontRegular}" />
+        <Setter Property="FontSize" Value="14" />
+    </Style>
+
+    <Style x:Key="PageTitle" TargetType="Label">
+        <Setter Property="TextColor" Value="{StaticResource AppText}" />
+        <Setter Property="FontFamily" Value="{DynamicResource AppFontSemibold}" />
+        <Setter Property="FontSize" Value="{OnIdiom Desktop=24, Default=22}" />
+    </Style>
+
+    <Style x:Key="PageSubtitle" TargetType="Label">
+        <Setter Property="TextColor" Value="{StaticResource AppTextSecondary}" />
+        <Setter Property="FontFamily" Value="{DynamicResource AppFontRegular}" />
+        <Setter Property="FontSize" Value="13" />
+    </Style>
+
+    <Style x:Key="SectionLabel" TargetType="Label">
+        <Setter Property="TextColor" Value="{StaticResource AppTextSecondary}" />
+        <Setter Property="FontFamily" Value="{DynamicResource AppFontSemibold}" />
+        <Setter Property="FontSize" Value="13" />
+    </Style>
+
+    <Style x:Key="Caption" TargetType="Label">
+        <Setter Property="TextColor" Value="{StaticResource AppTextMuted}" />
+        <Setter Property="FontFamily" Value="{DynamicResource AppFontRegular}" />
+        <Setter Property="FontSize" Value="12" />
+    </Style>
+
+    <Style x:Key="CardTitle" TargetType="Label">
+        <Setter Property="TextColor" Value="{StaticResource AppTextSecondary}" />
+        <Setter Property="FontFamily" Value="{DynamicResource AppFontSemibold}" />
+        <Setter Property="FontSize" Value="13" />
+    </Style>
+
+    <Style x:Key="MetricValue" TargetType="Label">
+        <Setter Property="TextColor" Value="{StaticResource AppText}" />
+        <Setter Property="FontFamily" Value="{StaticResource FontMono}" />
+        <Setter Property="FontSize" Value="{OnIdiom Desktop=26, Default=22}" />
+    </Style>
+
+    <Style x:Key="MetricValueCompact" TargetType="Label">
+        <Setter Property="TextColor" Value="{StaticResource AppText}" />
+        <Setter Property="FontFamily" Value="{StaticResource FontMono}" />
+        <Setter Property="FontSize" Value="{OnIdiom Desktop=20, Default=17}" />
+    </Style>
+
+    <!-- ============ SURFACES ============ -->
+    <Style x:Key="Card" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource AppSurfaceBrush}" />
+        <Setter Property="Stroke" Value="{StaticResource AppBorderBrush}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 12" />
+        <Setter Property="Padding" Value="16" />
+    </Style>
+
+    <Style x:Key="Pill" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource AppSurfaceBrush}" />
+        <Setter Property="Stroke" Value="{StaticResource AppBorderBrush}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 16" />
+        <Setter Property="Padding" Value="12,6" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <Style x:Key="Chip" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource AppSurfaceBrush}" />
+        <Setter Property="Stroke" Value="{StaticResource AppBorderBrush}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 8" />
+        <Setter Property="Padding" Value="14,9" />
+        <Setter Property="Margin" Value="0,0,8,0" />
+    </Style>
+
+    <Style x:Key="Divider" TargetType="BoxView">
+        <Setter Property="HeightRequest" Value="1" />
+        <Setter Property="Color" Value="{StaticResource AppBorder}" />
+    </Style>
+
+    <Style x:Key="VerticalDivider" TargetType="BoxView">
+        <Setter Property="WidthRequest" Value="1" />
+        <Setter Property="Color" Value="{StaticResource AppBorder}" />
+    </Style>
+
+    <!-- ============ BUTTONS ============ -->
+    <Style x:Key="PrimaryButton" TargetType="Button">
+        <Setter Property="BackgroundColor" Value="{StaticResource AppPrimary}" />
+        <Setter Property="TextColor" Value="White" />
+        <Setter Property="FontFamily" Value="{DynamicResource AppFontSemibold}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="HeightRequest" Value="44" />
+        <Setter Property="Padding" Value="22,0" />
+        <Setter Property="VisualStateManager.VisualStateGroups">
+            <VisualStateGroupList>
+                <VisualStateGroup x:Name="CommonStates">
+                    <VisualState x:Name="Normal" />
+                    <VisualState x:Name="PointerOver">
+                        <VisualState.Setters>
+                            <Setter Property="BackgroundColor" Value="{StaticResource AppPrimaryHover}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Pressed">
+                        <VisualState.Setters>
+                            <Setter Property="BackgroundColor" Value="{StaticResource AppPrimaryPressed}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Disabled">
+                        <VisualState.Setters>
+                            <Setter Property="BackgroundColor" Value="{StaticResource AppPrimaryDisabled}" />
+                            <Setter Property="TextColor" Value="{StaticResource AppTextSecondary}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateGroupList>
+        </Setter>
+    </Style>
+
+    <Style x:Key="SecondaryButton" TargetType="Button">
+        <Setter Property="BackgroundColor" Value="{StaticResource AppSurfaceRaised}" />
+        <Setter Property="TextColor" Value="{StaticResource AppText}" />
+        <Setter Property="BorderColor" Value="{StaticResource AppBorder}" />
+        <Setter Property="BorderWidth" Value="1" />
+        <Setter Property="FontFamily" Value="{DynamicResource AppFontSemibold}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="HeightRequest" Value="44" />
+        <Setter Property="Padding" Value="18,0" />
+        <Setter Property="VisualStateManager.VisualStateGroups">
+            <VisualStateGroupList>
+                <VisualStateGroup x:Name="CommonStates">
+                    <VisualState x:Name="Normal" />
+                    <VisualState x:Name="PointerOver">
+                        <VisualState.Setters>
+                            <Setter Property="BorderColor" Value="{StaticResource AppPrimary}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Pressed">
+                        <VisualState.Setters>
+                            <Setter Property="BackgroundColor" Value="{StaticResource AppPrimarySoft}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateGroupList>
+        </Setter>
+    </Style>
+</ResourceDictionary>

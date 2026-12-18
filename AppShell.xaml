@@ -4,35 +4,35 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:views="clr-namespace:Vaslim.Views"
-    Shell.NavBarIsVisible="{OnIdiom Desktop=False, Default=True}"
-    FlowDirection="LeftToRight"
-    Title="Vaslim?">
+    xmlns:svc="clr-namespace:Vaslim.Services"
+    x:DataType="svc:ILocalizationService"
+    FlowDirection="{Binding FlowDirection}"
+    Shell.FlyoutBehavior="Disabled"
+    Shell.NavBarIsVisible="False"
+    Shell.BackgroundColor="{StaticResource AppBg}"
+    Shell.TabBarBackgroundColor="{StaticResource AppSurface}"
+    Shell.TabBarForegroundColor="{StaticResource AppPrimaryLight}"
+    Shell.TabBarTitleColor="{StaticResource AppPrimaryLight}"
+    Shell.TabBarUnselectedColor="{StaticResource AppTextMuted}"
+    Title="Vaslim">
 
-    <Shell.Resources>
-        <ResourceDictionary>
-            <Style TargetType="Shell" ApplyToDerivedTypes="True">
-                <Setter Property="Shell.BackgroundColor" Value="#0A0A0C" />
-                <Setter Property="Shell.ForegroundColor" Value="#7AA2F7" />
-                <Setter Property="Shell.TitleColor" Value="#7AA2F7" />
-            </Style>
-        </ResourceDictionary>
-    </Shell.Resources>
+    <TabBar>
+        <Tab Title="{Binding [Nav_Diagnostics]}" Icon="icon_diagnostics.svg" Route="DiagnosticsTab">
+            <ShellContent ContentTemplate="{DataTemplate views:DiagnosticsPage}" Route="DiagnosticsPage" />
+        </Tab>
 
-    <ShellContent
-        Title="{OnIdiom Desktop=Connectivity, Default='// CONNECTION_TEST'}"
-        ContentTemplate="{DataTemplate views:DiagnosticsPage}"
-        Route="DiagnosticsPage" />
+        <!-- Desktop shows the monitor as a sidebar on the Diagnostics page, so this tab is phone-only. -->
+        <Tab Title="{Binding [Nav_Monitor]}" Icon="icon_monitor.svg" Route="MonitorTab"
+             IsVisible="{OnIdiom Desktop=False, Default=True}">
+            <ShellContent ContentTemplate="{DataTemplate views:MonitorPage}" Route="MonitorPage" />
+        </Tab>
 
-    <!-- Desktop shows the monitor as a sidebar on the Diagnostics page, so the tab is phone-only. -->
-    <ShellContent
-        Title="// LIVE_MONITOR"
-        IsVisible="{OnIdiom Desktop=False, Default=True}"
-        ContentTemplate="{DataTemplate views:MonitorPage}"
-        Route="MonitorPage" />
+        <Tab Title="{Binding [Nav_Servers]}" Icon="icon_servers.svg" Route="ServersTab">
+            <ShellContent ContentTemplate="{DataTemplate views:GamePingPage}" Route="GamePingPage" />
+        </Tab>
 
-    <ShellContent
-        Title="{OnIdiom Desktop=Gaming, Default='// GAME_SERVER'}"
-        ContentTemplate="{DataTemplate views:GamePingPage}"
-        Route="GamePingPage" />
-
+        <Tab Title="{Binding [Nav_Settings]}" Icon="icon_settings.svg" Route="SettingsTab">
+            <ShellContent ContentTemplate="{DataTemplate views:SettingsPage}" Route="SettingsPage" />
+        </Tab>
+    </TabBar>
 </Shell>

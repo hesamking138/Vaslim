@@ -8,11 +8,13 @@ public interface INetworkDiagnosticsService
     Task<SpeedTestResult> RunSpeedTestAsync(CancellationToken ct = default);
     Task<long> PingAsync(string host);
     Task<bool> CheckTcpPortAsync(string host, int port);
-    Task<bool> CheckUdpAsync(string dnsServer);
 
-    /// <summary>First resolved address, or "Failed" when none came back. Throws on resolver errors.</summary>
-    Task<string> ResolveDnsAsync(string host);
+    /// <summary>Sends a real DNS "A" query to <paramref name="dnsServer"/> on UDP port 53.</summary>
+    Task<DnsQueryResult> QueryDnsAsync(string dnsServer, string host);
 
-    Task<string> GetPublicIpAsync();
-    string GetLocalIp();
+    /// <summary>Null when the lookup failed.</summary>
+    Task<string?> GetPublicIpAsync();
+
+    /// <summary>Null when no active IPv4 interface was found.</summary>
+    string? GetLocalIp();
 }

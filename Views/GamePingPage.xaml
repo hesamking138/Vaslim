@@ -5,163 +5,144 @@
              xmlns:models="clr-namespace:Vaslim.Models"
              x:Class="Vaslim.Views.GamePingPage"
              x:DataType="vm:GamePingViewModel"
-             BackgroundColor="#0A0A0C"
-             FlowDirection="LeftToRight">
+             Title="Servers"
+             BackgroundColor="{StaticResource AppBg}">
+
+    <ContentPage.Resources>
+        <!-- One row in the service list (desktop sidebar and phone sheet) -->
+        <DataTemplate x:Key="ServiceItemTemplate" x:DataType="models:GameCategory">
+            <Grid Padding="12,11" Margin="0,0,0,2" BackgroundColor="Transparent">
+                <VisualStateManager.VisualStateGroups>
+                    <VisualStateGroupList>
+                        <VisualStateGroup x:Name="CommonStates">
+                            <VisualState x:Name="Normal" />
+                            <VisualState x:Name="Selected">
+                                <VisualState.Setters>
+                                    <Setter Property="BackgroundColor" Value="{StaticResource AppPrimarySoft}" />
+                                    <Setter TargetName="ServiceName" Property="Label.TextColor" Value="{StaticResource AppPrimaryLight}" />
+                                </VisualState.Setters>
+                            </VisualState>
+                        </VisualStateGroup>
+                    </VisualStateGroupList>
+                </VisualStateManager.VisualStateGroups>
+                <Label x:Name="ServiceName" Text="{Binding GameTitle}" FontSize="14" />
+            </Grid>
+        </DataTemplate>
+    </ContentPage.Resources>
 
     <Grid>
-        <!-- LAYER 1: MAIN CONTENT -->
-        <Grid ColumnDefinitions="Auto,*">
+        <Grid ColumnDefinitions="Auto,Auto,*">
 
-            <!-- DESKTOP ONLY: game list sidebar -->
-            <Border Grid.Column="0"
-                    WidthRequest="260"
-                    BackgroundColor="#111116"
-                    StrokeThickness="0"
-                    IsVisible="{OnIdiom Desktop=True, Default=False}">
-                <VerticalStackLayout Padding="20">
-                    <Label Text="// SELECT_GAME"
-                           FontSize="14"
-                           FontAttributes="Bold"
-                           TextColor="#565F89"
-                           Margin="0,0,0,20" />
+            <!-- DESKTOP: service list -->
+            <Grid Grid.Column="0"
+                  WidthRequest="260"
+                  RowDefinitions="Auto,*"
+                  RowSpacing="10"
+                  Padding="12,24,12,16"
+                  BackgroundColor="{StaticResource AppSurface}"
+                  IsVisible="{OnIdiom Desktop=True, Default=False}">
+                <Label Text="{Binding L[Servers_Services]}" Style="{StaticResource SectionLabel}" Margin="12,0,0,0" />
+                <CollectionView Grid.Row="1"
+                                ItemsSource="{Binding Categories}"
+                                SelectionMode="Single"
+                                SelectedItem="{Binding SelectedCategory}"
+                                ItemTemplate="{StaticResource ServiceItemTemplate}" />
+            </Grid>
 
-                    <CollectionView ItemsSource="{Binding Categories}"
-                                    SelectionMode="Single"
-                                    SelectedItem="{Binding SelectedCategory}">
-                        <CollectionView.ItemTemplate>
-                            <DataTemplate x:DataType="models:GameCategory">
-                                <Grid Padding="10,8">
-                                    <Label Text="{Binding GameTitle}"
-                                           FontSize="14"
-                                           FontAttributes="Bold"
-                                           TextColor="Azure" />
-                                </Grid>
-                            </DataTemplate>
-                        </CollectionView.ItemTemplate>
-                    </CollectionView>
+            <BoxView Grid.Column="1" Style="{StaticResource VerticalDivider}"
+                     IsVisible="{OnIdiom Desktop=True, Default=False}" />
+
+            <!-- MAIN -->
+            <Grid Grid.Column="2"
+                  RowDefinitions="Auto,Auto,Auto,*"
+                  RowSpacing="14"
+                  Padding="{OnIdiom Desktop='32,24,32,16', Default='20,24,20,16'}">
+
+                <VerticalStackLayout Grid.Row="0" Spacing="2">
+                    <Label Text="{Binding L[Servers_Title]}" Style="{StaticResource PageTitle}" />
+                    <Label Text="{Binding L[Servers_Subtitle]}" Style="{StaticResource PageSubtitle}" />
                 </VerticalStackLayout>
-            </Border>
 
-            <!-- SERVER LIST -->
-            <Grid Grid.Column="1" Padding="{OnIdiom Desktop=40, Default='20,60,20,90'}">
-                <Grid RowDefinitions="Auto,*">
-                    <Label Grid.Row="0"
-                           Text="{Binding HeaderText}"
-                           FontSize="{OnIdiom Desktop=18, Default=20}"
-                           TextColor="#7AA2F7"
-                           HorizontalOptions="Center"
-                           Margin="0,0,0,20" />
+                <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                        <Label Text="{Binding HeaderText}" FontFamily="{DynamicResource AppFontSemibold}" FontSize="18" />
+                        <Label Text="{Binding EndpointsText}" Style="{StaticResource Caption}" />
+                    </VerticalStackLayout>
 
-                    <CollectionView Grid.Row="1"
-                                    ItemsSource="{Binding Servers}"
-                                    IsVisible="{Binding IsGameSelected}">
-                        <CollectionView.ItemsLayout>
-                            <LinearItemsLayout Orientation="Vertical" ItemSpacing="10" />
-                        </CollectionView.ItemsLayout>
-                        <CollectionView.ItemTemplate>
-                            <DataTemplate x:DataType="vm:GameServerViewModel">
-                                <Border BackgroundColor="#16161E"
-                                        Stroke="#292E42"
-                                        StrokeThickness="1"
-                                        Padding="{OnIdiom Desktop=20, Default=15}">
-                                    <Grid ColumnDefinitions="*,Auto,Auto">
-                                        <VerticalStackLayout Grid.Column="0" VerticalOptions="Center">
-                                            <Label Text="{Binding Name}" FontSize="16" FontAttributes="Bold" TextColor="#C0CAF5" />
-                                            <Label Text="{Binding Region}" FontSize="12" TextColor="#565F89" />
-                                        </VerticalStackLayout>
-
-                                        <VerticalStackLayout Grid.Column="1"
-                                                             VerticalOptions="Center"
-                                                             HorizontalOptions="Center"
-                                                             Margin="{OnIdiom Desktop='30,0', Default='10,0'}">
-                                            <Label Text="{Binding PingValue, StringFormat='{0} ms'}"
-                                                   FontSize="{OnIdiom Desktop=24, Default=20}"
-                                                   FontAttributes="Bold"
-                                                   TextColor="{Binding PingColor}" />
-                                            <Label Text="LATENCY" FontSize="{OnIdiom Desktop=10, Default=9}"
-                                                   TextColor="#565F89" HorizontalOptions="Center" />
-                                        </VerticalStackLayout>
-
-                                        <Ellipse Grid.Column="2"
-                                                 WidthRequest="{OnIdiom Desktop=12, Default=10}"
-                                                 HeightRequest="{OnIdiom Desktop=12, Default=10}"
-                                                 VerticalOptions="Center"
-                                                 Fill="{Binding StatusColor}" />
-                                    </Grid>
-                                </Border>
-                            </DataTemplate>
-                        </CollectionView.ItemTemplate>
-                    </CollectionView>
-
-                    <Label Grid.Row="1"
-                           Text="PLEASE_SELECT_A_GAME"
-                           FontSize="{OnIdiom Desktop=18, Default=16}"
-                           TextColor="#565F89"
-                           HorizontalOptions="Center"
-                           VerticalOptions="Center"
-                           IsVisible="{Binding ShowEmptyState}" />
+                    <!-- PHONE: opens the service picker -->
+                    <Button Grid.Column="1"
+                            Text="{Binding L[Servers_Choose]}"
+                            Command="{Binding ToggleMenuCommand}"
+                            Style="{StaticResource SecondaryButton}"
+                            IsVisible="{OnIdiom Desktop=False, Default=True}" />
                 </Grid>
+
+                <Border Grid.Row="2" Style="{StaticResource Pill}" HorizontalOptions="Start"
+                        IsVisible="{Binding IsGameSelected}">
+                    <Label Text="{Binding SummaryText}" FontSize="12" />
+                </Border>
+
+                <CollectionView Grid.Row="3"
+                                ItemsSource="{Binding Servers}"
+                                SelectionMode="None"
+                                IsVisible="{Binding IsGameSelected}">
+                    <CollectionView.ItemsLayout>
+                        <LinearItemsLayout Orientation="Vertical" ItemSpacing="8" />
+                    </CollectionView.ItemsLayout>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="vm:GameServerViewModel">
+                            <Border Style="{StaticResource Card}" Padding="{OnIdiom Desktop='18,14', Default='14,12'}">
+                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                                    <Ellipse Grid.Column="0" WidthRequest="10" HeightRequest="10"
+                                             VerticalOptions="Center" Fill="{Binding StatusColor}" />
+
+                                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="1">
+                                        <Label Text="{Binding Name}" FontFamily="{DynamicResource AppFontSemibold}" FontSize="15"
+                                               LineBreakMode="TailTruncation" />
+                                        <Label Text="{Binding Region}" Style="{StaticResource Caption}" />
+                                    </VerticalStackLayout>
+
+                                    <Label Grid.Column="2"
+                                           Text="{Binding PingText}"
+                                           TextColor="{Binding PingColor}"
+                                           FontFamily="{StaticResource FontMono}"
+                                           FontSize="{OnIdiom Desktop=20, Default=16}"
+                                           VerticalOptions="Center" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+
+                <Label Grid.Row="3"
+                       Text="{Binding L[Servers_Empty]}"
+                       Style="{StaticResource PageSubtitle}"
+                       HorizontalOptions="Center"
+                       VerticalOptions="Center"
+                       HorizontalTextAlignment="Center"
+                       IsVisible="{Binding ShowEmptyState}" />
             </Grid>
         </Grid>
 
-        <!-- LAYER 2 (PHONE ONLY): button that opens the game picker -->
-        <Button Text="LIST GAMES"
-                Command="{Binding ToggleMenuCommand}"
-                IsVisible="{OnIdiom Desktop=False, Default=True}"
-                VerticalOptions="Start"
-                HorizontalOptions="Center"
-                Margin="0,10,0,0"
-                WidthRequest="160"
-                HeightRequest="45"
-                BackgroundColor="#292E42"
-                TextColor="#7AA2F7"
-                CornerRadius="2"
-                FontSize="14"
-                FontAttributes="Bold" />
-
-        <!-- LAYER 3 (PHONE ONLY): dimmed overlay with the floating game picker -->
-        <Grid IsVisible="{Binding IsMenuOpen}" BackgroundColor="#CC000000">
+        <!-- PHONE: bottom sheet with the service list -->
+        <Grid IsVisible="{Binding IsMenuOpen}" BackgroundColor="#99000000">
             <Grid.GestureRecognizers>
                 <TapGestureRecognizer Command="{Binding CloseMenuCommand}" />
             </Grid.GestureRecognizers>
 
-            <Border VerticalOptions="Center"
-                    HorizontalOptions="Center"
-                    WidthRequest="240"
+            <Border Style="{StaticResource Card}"
+                    VerticalOptions="End"
                     HeightRequest="400"
-                    Stroke="#7AA2F7"
-                    StrokeThickness="1"
-                    StrokeShape="RoundRectangle 25">
-                <Border.Background>
-                    <SolidColorBrush Color="#16161E" />
-                </Border.Background>
-
-                <VerticalStackLayout Padding="25,20" Spacing="12">
-                    <BoxView HeightRequest="3" WidthRequest="40" Color="Red" HorizontalOptions="Center" />
-
-                    <Label Text="// SELECT_GAME"
-                           FontSize="11"
-                           FontAttributes="Bold"
-                           TextColor="#565F89"
-                           HorizontalOptions="Center"
-                           Margin="0,0,0,5" />
-
-                    <CollectionView ItemsSource="{Binding Categories}"
+                    Padding="16,18,16,12"
+                    StrokeShape="RoundRectangle 20,20,0,0">
+                <Grid RowDefinitions="Auto,*" RowSpacing="10">
+                    <Label Text="{Binding L[Servers_Services]}" Style="{StaticResource SectionLabel}" Margin="12,0,0,0" />
+                    <CollectionView Grid.Row="1"
+                                    ItemsSource="{Binding Categories}"
                                     SelectionMode="Single"
-                                    SelectedItem="{Binding SelectedCategory}">
-                        <CollectionView.ItemTemplate>
-                            <DataTemplate x:DataType="models:GameCategory">
-                                <Grid Padding="10,8">
-                                    <Label Text="{Binding GameTitle}"
-                                           FontSize="14"
-                                           TextColor="#C0CAF5"
-                                           HorizontalOptions="Center"
-                                           VerticalOptions="Center" />
-                                </Grid>
-                            </DataTemplate>
-                        </CollectionView.ItemTemplate>
-                    </CollectionView>
-                </VerticalStackLayout>
+                                    SelectedItem="{Binding SelectedCategory}"
+                                    ItemTemplate="{StaticResource ServiceItemTemplate}" />
+                </Grid>
             </Border>
         </Grid>
     </Grid>

@@ -27,10 +27,13 @@ namespace Vaslim
                 {
                     fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                     fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
+					fonts.AddFont("Vazirmatn-Regular.ttf", "VazirmatnRegular");
+					fonts.AddFont("Vazirmatn-SemiBold.ttf", "VazirmatnSemibold");
                 });
 
             // ---- Services ----
             builder.Services.AddSingleton(new HttpClient { Timeout = TimeSpan.FromSeconds(15) });
+            builder.Services.AddSingleton<ILocalizationService, LocalizationService>();
             builder.Services.AddSingleton<ITrafficCounter, TrafficCounter>();
             builder.Services.AddSingleton<IPingService, PingService>();
             builder.Services.AddSingleton<INetworkDiagnosticsService, NetworkDiagnosticsService>();
@@ -42,12 +45,14 @@ namespace Vaslim
             builder.Services.AddSingleton<MonitorViewModel>();
             builder.Services.AddSingleton<DiagnosticsViewModel>();
             builder.Services.AddSingleton<GamePingViewModel>();
+            builder.Services.AddSingleton<SettingsViewModel>();
 
             // ---- Shell + Views ----
             builder.Services.AddSingleton<AppShell>();
             builder.Services.AddTransient<DiagnosticsPage>();
             builder.Services.AddTransient<MonitorPage>();
             builder.Services.AddTransient<GamePingPage>();
+            builder.Services.AddTransient<SettingsPage>();
 
 #if WINDOWS
             CollectionViewHandler.Mapper.AppendToMapping("HideScrollBars", (handler, view) =>
@@ -93,4 +98,4 @@ namespace Vaslim
         }
 #endif
     }
-}
+}

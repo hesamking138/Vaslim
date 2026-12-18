@@ -7,7 +7,7 @@ public sealed class GameCatalog : IGameCatalog
 {
     private readonly IReadOnlyList<GameCategory> _categories = new List<GameCategory>
     {
-        new("FORTNITE", new List<GameServer>
+        new("Fortnite", new List<GameServer>
         {
             new("North America", "NA-East", "ping-nae.ds.on.epicgames.com"),
             new("North America", "NA-Central", "ping-nac.ds.on.epicgames.com"),

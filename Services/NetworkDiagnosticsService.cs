@@ -8,7 +8,9 @@ namespace Vaslim.Services;
 
 public sealed class NetworkDiagnosticsService : INetworkDiagnosticsService
 {
-    private const string SpeedTestUrl = "https://speed.cloudflare.com/__down?bytes=2000000";
+    private const string DownloadUrl = "https://speed.cloudflare.com/__down?bytes=2000000";
+    private const string UploadUrl = "https://speed.cloudflare.com/__up";
+    private const int UploadBurstBytes = 1_000_000;
 
     private readonly HttpClient _http;
     private readonly IPingService _ping;
@@ -17,48 +19,81 @@ public sealed class NetworkDiagnosticsService : INetworkDiagnosticsService
     public NetworkDiagnosticsService(HttpClient http, IPingService ping, ITrafficCounter traffic)
     {
         _http = http;
-        _ping = ping;
         _traffic = traffic;
+        _ping = ping;
     }
 
     public async Task<SpeedTestResult> RunSpeedTestAsync(CancellationToken ct = default)
     {
+        double peakDownloadMbps;
         try
         {
-            double peakDownloadMbps = 0;
-            var sw = Stopwatch.StartNew();
-
-            while (sw.Elapsed.TotalSeconds < 5)
-            {
-                var burstSw = Stopwatch.StartNew();
-                using var response = await _http.GetAsync(SpeedTestUrl, ct);
-                var data = await response.Content.ReadAsByteArrayAsync(ct);
-                burstSw.Stop();
-
-                long bytesReceived = data.Length;
-                _traffic.Record(bytesReceived);
-
-                double burstMbps = ((bytesReceived * 8) / burstSw.Elapsed.TotalSeconds) / 1_000_000.0;
-                if (burstMbps > peakDownloadMbps) peakDownloadMbps = burstMbps;
-
-                if (sw.Elapsed.TotalSeconds >= 4.5) break;
-            }
-
-            // Upload "simulation" (same as before): time a 10 KB POST.
-            using var uploadContent = new StringContent(new string('a', 10000));
-            var upSw = Stopwatch.StartNew();
-            using var upResponse = await _http.PostAsync(SpeedTestUrl, uploadContent, ct);
-            upSw.Stop();
-            _traffic.Record(10000);
-            double peakUploadMbps = (80000 / upSw.Elapsed.TotalSeconds) / 1_000_000.0;
-
-            return new SpeedTestResult(true, peakDownloadMbps, peakUploadMbps);
+            peakDownloadMbps = await MeasureDownloadAsync(ct);
         }
         catch
         {
             return new SpeedTestResult(false, 0, 0);
         }
+
+        double peakUploadMbps = 0;
+        try
+        {
+            peakUploadMbps = await MeasureUploadAsync(ct);
+        }
+        catch
+        {
+            // Upload endpoint unreachable: still online, just no upload figure.
+        }
+
+        return new SpeedTestResult(true, peakDownloadMbps, peakUploadMbps);
     }
+
+    private async Task<double> MeasureDownloadAsync(CancellationToken ct)
+    {
+        double peak = 0;
+        var total = Stopwatch.StartNew();
+
+        while (total.Elapsed.TotalSeconds < 4.5)
+        {
+            var burst = Stopwatch.StartNew();
+            using var response = await _http.GetAsync(DownloadUrl, ct);
+            response.EnsureSuccessStatusCode();
+            var data = await response.Content.ReadAsByteArrayAsync(ct);
+            burst.Stop();
+
+            _traffic.Record(data.Length);
+            peak = Math.Max(peak, ToMbps(data.Length, burst.Elapsed));
+        }
+
+        return peak;
+    }
+
+    /// <summary>Uploads real payloads for ~3 s and keeps the best burst.</summary>
+    private async Task<double> MeasureUploadAsync(CancellationToken ct)
+    {
+        var payload = new byte[UploadBurstBytes];
+        double peak = 0;
+        var total = Stopwatch.StartNew();
+
+        while (total.Elapsed.TotalSeconds < 3)
+        {
+            using var content = new ByteArrayContent(payload);
+            content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/octet-stream");
+
+            var burst = Stopwatch.StartNew();
+            using var response = await _http.PostAsync(UploadUrl, content, ct);
+            response.EnsureSuccessStatusCode();
+            burst.Stop();
+
+            _traffic.Record(payload.Length);
+            peak = Math.Max(peak, ToMbps(payload.Length, burst.Elapsed));
+        }
+
+        return peak;
+    }
+
+    private static double ToMbps(long bytes, TimeSpan elapsed) =>
+        elapsed.TotalSeconds <= 0 ? 0 : (bytes * 8 / elapsed.TotalSeconds) / 1_000_000.0;
 
     public async Task<long> PingAsync(string host)
     {
@@ -81,47 +116,61 @@ public sealed class NetworkDiagnosticsService : INetworkDiagnosticsService
         {
             open = false;
         }
+
         _traffic.Record(512);
         return open;
     }
 
-    public async Task<bool> CheckUdpAsync(string dnsServer)
+    public async Task<DnsQueryResult> QueryDnsAsync(string dnsServer, string host)
     {
-        bool ok;
         try
         {
-            using var udpClient = new UdpClient();
-            udpClient.Client.ReceiveTimeout = 3000;
-            udpClient.Client.SendTimeout = 3000;
-            var endpoint = new IPEndPoint(IPAddress.Parse(dnsServer), 53);
-            await udpClient.Client.ConnectAsync(endpoint);
-            ok = true;
+            ushort id = (ushort)Random.Shared.Next(ushort.MaxValue + 1);
+            byte[] query = DnsPacket.BuildQuery(host, id);
+            var serverAddress = IPAddress.Parse(dnsServer);
+
+            using var udp = new UdpClient(AddressFamily.InterNetwork);
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(3));
+
+            var sw = Stopwatch.StartNew();
+            await udp.SendAsync(query, query.Length, new IPEndPoint(serverAddress, 53));
+            var reply = await udp.ReceiveAsync(timeout.Token);
+            sw.Stop();
+
+            _traffic.Record(query.Length + reply.Buffer.Length);
+
+            if (!reply.RemoteEndPoint.Address.Equals(serverAddress) ||
+                !DnsPacket.TryParseReply(reply.Buffer, id, out var address))
+            {
+                return new DnsQueryResult(false, null, sw.ElapsedMilliseconds);
+            }
+
+            return new DnsQueryResult(true, address, sw.ElapsedMilliseconds);
         }
         catch
         {
-            ok = false;
+            return new DnsQueryResult(false, null, -1);
         }
-        _traffic.Record(256);
-        return ok;
     }
 
-    public async Task<string> ResolveDnsAsync(string host)
+    public async Task<string?> GetPublicIpAsync()
     {
-        var ips = await Dns.GetHostAddressesAsync(host);
-        _traffic.Record(128);
-        return ips.Length > 0 ? ips[0].ToString() : "Failed";
+        try
+        {
+            string ip = (await _http.GetStringAsync("https://api.ipify.org")).Trim();
+            return ip.Length > 0 ? ip : null;
+        }
+        catch
+        {
+            return null;
+        }
+        finally
+        {
+            _traffic.Record(512);
+        }
     }
 
-    public async Task<string> GetPublicIpAsync()
-    {
-        string result;
-        try { result = await _http.GetStringAsync("https://api.ipify.org"); }
-        catch { result = "Unknown"; }
-        _traffic.Record(512);
-        return result;
-    }
-
-    public string GetLocalIp()
+    public string? GetLocalIp()
     {
         try
         {
@@ -129,12 +178,11 @@ public sealed class NetworkDiagnosticsService : INetworkDiagnosticsService
                 .Where(i => i.OperationalStatus == OperationalStatus.Up)
                 .SelectMany(i => i.GetIPProperties().UnicastAddresses)
                 .FirstOrDefault(a => a.Address.AddressFamily == AddressFamily.InterNetwork
-                                     && !a.Address.ToString().StartsWith("127."))?.Address.ToString()
-                   ?? "Not Found";
+                                     && !a.Address.ToString().StartsWith("127."))?.Address.ToString();
         }
         catch
         {
-            return "Error";
+            return null;
         }
     }
 }

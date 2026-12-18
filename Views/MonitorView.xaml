@@ -5,31 +5,33 @@
              x:Class="Vaslim.Views.MonitorView"
              x:DataType="vm:MonitorViewModel">
 
-    <Grid RowDefinitions="Auto,*" Padding="20">
-        <Label Text="// LIVE_MONITOR"
-               FontSize="{OnIdiom Desktop=14, Default=18}"
-               TextColor="#565F89"
-               FontAttributes="Bold"
-               Margin="0,0,0,20" />
-
-        <CollectionView Grid.Row="1" ItemsSource="{Binding Sites}">
+    <Border Style="{StaticResource Card}" Padding="0">
+        <CollectionView ItemsSource="{Binding Sites}" SelectionMode="None">
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="vm:SiteStatusViewModel">
-                    <Grid ColumnDefinitions="30,*" Padding="{OnIdiom Desktop=0, Default=10}">
-                        <Ellipse Grid.Column="0"
-                                 WidthRequest="10"
-                                 HeightRequest="10"
-                                 VerticalOptions="Center"
-                                 Fill="{Binding StatusColor}" />
-                        <Label Grid.Column="1"
-                               Text="{Binding Name}"
-                               FontSize="{OnIdiom Desktop=12, Default=14}"
-                               TextColor="#C0CAF5"
-                               VerticalOptions="Center"
-                               Margin="10,0,0,0" />
-                    </Grid>
+                    <VerticalStackLayout>
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Padding="16,11">
+                            <Ellipse Grid.Column="0"
+                                     WidthRequest="8" HeightRequest="8"
+                                     VerticalOptions="Center"
+                                     Fill="{Binding StatusColor}" />
+
+                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                                <Label Text="{Binding Name}" FontSize="14" />
+                                <Label Text="{Binding Host}" Style="{StaticResource Caption}"
+                                       LineBreakMode="TailTruncation" />
+                            </VerticalStackLayout>
+
+                            <Label Grid.Column="2"
+                                   Text="{Binding StatusText}"
+                                   TextColor="{Binding StatusColor}"
+                                   FontSize="12"
+                                   VerticalOptions="Center" />
+                        </Grid>
+                        <BoxView Style="{StaticResource Divider}" />
+                    </VerticalStackLayout>
                 </DataTemplate>
             </CollectionView.ItemTemplate>
         </CollectionView>
-    </Grid>
+    </Border>
 </ContentView>

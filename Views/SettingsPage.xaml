@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Vaslim.ViewModels"
+             xmlns:models="clr-namespace:Vaslim.Models"
+             x:Class="Vaslim.Views.SettingsPage"
+             x:DataType="vm:SettingsViewModel"
+             Title="Settings"
+             BackgroundColor="{StaticResource AppBg}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="{OnIdiom Desktop='32,24,32,24', Default='20,24,20,24'}"
+                             Spacing="20"
+                             MaximumWidthRequest="{OnIdiom Desktop=720, Default=100000}"
+                             HorizontalOptions="{OnIdiom Desktop=Center, Default=Fill}">
+
+            <VerticalStackLayout Spacing="2">
+                <Label Text="{Binding L[Settings_Title]}" Style="{StaticResource PageTitle}" />
+                <Label Text="{Binding L[Settings_Subtitle]}" Style="{StaticResource PageSubtitle}" />
+            </VerticalStackLayout>
+
+            <!-- Language -->
+            <VerticalStackLayout Spacing="10">
+                <Label Text="{Binding L[Settings_Language]}" Style="{StaticResource SectionLabel}" />
+                <Label Text="{Binding L[Settings_LanguageHint]}" Style="{StaticResource Caption}" />
+
+                <CollectionView ItemsSource="{Binding Languages}"
+                                SelectionMode="Single"
+                                SelectedItem="{Binding SelectedLanguage}"
+                                HeightRequest="{Binding LanguageListHeight}">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="models:LanguageOption">
+                            <Border Style="{StaticResource Card}" Margin="0,0,0,8" Padding="16,14">
+                                <VisualStateManager.VisualStateGroups>
+                                    <VisualStateGroupList>
+                                        <VisualStateGroup x:Name="CommonStates">
+                                            <VisualState x:Name="Normal" />
+                                            <VisualState x:Name="Selected">
+                                                <VisualState.Setters>
+                                                    <Setter Property="Background" Value="{StaticResource AppPrimarySoftBrush}" />
+                                                    <Setter Property="Stroke" Value="{StaticResource AppPrimaryBrush}" />
+                                                    <Setter TargetName="RadioDot" Property="VisualElement.IsVisible" Value="True" />
+                                                    <Setter TargetName="RadioRing" Property="Shape.Stroke" Value="{StaticResource AppPrimaryBrush}" />
+                                                </VisualState.Setters>
+                                            </VisualState>
+                                        </VisualStateGroup>
+                                    </VisualStateGroupList>
+                                </VisualStateManager.VisualStateGroups>
+
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <VerticalStackLayout VerticalOptions="Center" Spacing="1">
+                                        <Label Text="{Binding NativeName}" FontFamily="{DynamicResource AppFontSemibold}" FontSize="16" />
+                                        <Label Text="{Binding EnglishName}" Style="{StaticResource Caption}" />
+                                    </VerticalStackLayout>
+
+                                    <Grid Grid.Column="1" WidthRequest="22" HeightRequest="22" VerticalOptions="Center">
+                                        <Ellipse x:Name="RadioRing"
+                                                 Stroke="{StaticResource AppTextMuted}"
+                                                 StrokeThickness="2"
+                                                 Fill="Transparent" />
+                                        <Ellipse x:Name="RadioDot"
+                                                 WidthRequest="10" HeightRequest="10"
+                                                 Fill="{StaticResource AppPrimary}"
+                                                 IsVisible="False" />
+                                    </Grid>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </VerticalStackLayout>
+
+            <!-- About -->
+            <VerticalStackLayout Spacing="10">
+                <Label Text="{Binding L[Settings_About]}" Style="{StaticResource SectionLabel}" />
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="{Binding AppName}" FontFamily="{DynamicResource AppFontSemibold}" FontSize="16" />
+                        <Label Text="{Binding VersionText}" Style="{StaticResource Caption}" />
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
