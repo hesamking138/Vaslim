@@ -1,5 +1,8 @@
-﻿using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging;
 using Microsoft.Maui.Controls.Handlers.Items;
+using Vaslim.Services;
+using Vaslim.ViewModels;
+using Vaslim.Views;
 
 
 #if WINDOWS
@@ -25,6 +28,26 @@ namespace Vaslim
                     fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                     fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
                 });
+
+            // ---- Services ----
+            builder.Services.AddSingleton(new HttpClient { Timeout = TimeSpan.FromSeconds(15) });
+            builder.Services.AddSingleton<ITrafficCounter, TrafficCounter>();
+            builder.Services.AddSingleton<IPingService, PingService>();
+            builder.Services.AddSingleton<INetworkDiagnosticsService, NetworkDiagnosticsService>();
+            builder.Services.AddSingleton<ISiteMonitorService, SiteMonitorService>();
+            builder.Services.AddSingleton<IGameCatalog, GameCatalog>();
+            builder.Services.AddSingleton<IDialogService, DialogService>();
+
+            // ---- ViewModels (singletons: results and polling state survive tab switches) ----
+            builder.Services.AddSingleton<MonitorViewModel>();
+            builder.Services.AddSingleton<DiagnosticsViewModel>();
+            builder.Services.AddSingleton<GamePingViewModel>();
+
+            // ---- Shell + Views ----
+            builder.Services.AddSingleton<AppShell>();
+            builder.Services.AddTransient<DiagnosticsPage>();
+            builder.Services.AddTransient<MonitorPage>();
+            builder.Services.AddTransient<GamePingPage>();
 
 #if WINDOWS
             CollectionViewHandler.Mapper.AppendToMapping("HideScrollBars", (handler, view) =>
@@ -70,4 +93,4 @@ namespace Vaslim
         }
 #endif
     }
-}
+}

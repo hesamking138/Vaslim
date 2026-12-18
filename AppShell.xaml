@@ -3,18 +3,36 @@
     x:Class="Vaslim.AppShell"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:local="clr-namespace:Vaslim"
-    Shell.NavBarIsVisible="False"
+    xmlns:views="clr-namespace:Vaslim.Views"
+    Shell.NavBarIsVisible="{OnIdiom Desktop=False, Default=True}"
+    FlowDirection="LeftToRight"
     Title="Vaslim?">
 
-    <ShellContent
-        Title="Connectivity"
-        ContentTemplate="{DataTemplate local:MainPage}"
-        Route="MainPage" />
+    <Shell.Resources>
+        <ResourceDictionary>
+            <Style TargetType="Shell" ApplyToDerivedTypes="True">
+                <Setter Property="Shell.BackgroundColor" Value="#0A0A0C" />
+                <Setter Property="Shell.ForegroundColor" Value="#7AA2F7" />
+                <Setter Property="Shell.TitleColor" Value="#7AA2F7" />
+            </Style>
+        </ResourceDictionary>
+    </Shell.Resources>
 
     <ShellContent
-        Title="Gaming"
-        ContentTemplate="{DataTemplate local:GamePing}"
-        Route="GamePing" />
+        Title="{OnIdiom Desktop=Connectivity, Default='// CONNECTION_TEST'}"
+        ContentTemplate="{DataTemplate views:DiagnosticsPage}"
+        Route="DiagnosticsPage" />
+
+    <!-- Desktop shows the monitor as a sidebar on the Diagnostics page, so the tab is phone-only. -->
+    <ShellContent
+        Title="// LIVE_MONITOR"
+        IsVisible="{OnIdiom Desktop=False, Default=True}"
+        ContentTemplate="{DataTemplate views:MonitorPage}"
+        Route="MonitorPage" />
+
+    <ShellContent
+        Title="{OnIdiom Desktop=Gaming, Default='// GAME_SERVER'}"
+        ContentTemplate="{DataTemplate views:GamePingPage}"
+        Route="GamePingPage" />
 
 </Shell>
