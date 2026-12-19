@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Plain net10.0 test project. It compiles the app's platform-independent code (models, services, ViewModels,
+    localization) straight from ..\Vaslim, so no MAUI workload or emulator is needed:  dotnet test
+    Anything that touches MAUI platform APIs lives in Vaslim\Services\Maui and is excluded here.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>Vaslim.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Include="Microsoft.Maui" />
+    <Using Include="Microsoft.Maui.Graphics" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.0" />
+    <!-- Brings in Color, FlowDirection etc. without any platform code. -->
+    <PackageReference Include="Microsoft.Maui.Core" Version="10.0.*" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Vaslim\Models\*.cs" Link="App\Models\%(Filename)%(Extension)" />
+    <Compile Include="..\Vaslim\Helpers\*.cs" Link="App\Helpers\%(Filename)%(Extension)" />
+    <Compile Include="..\Vaslim\Localization\*.cs" Link="App\Localization\%(Filename)%(Extension)" />
+    <Compile Include="..\Vaslim\ViewModels\*.cs" Link="App\ViewModels\%(Filename)%(Extension)" />
+    <Compile Include="..\Vaslim\Services\*.cs" Link="App\Services\%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

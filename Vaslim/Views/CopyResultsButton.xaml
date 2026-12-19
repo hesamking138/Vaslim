@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Vaslim.ViewModels"
+             x:Class="Vaslim.Views.CopyResultsButton"
+             x:DataType="vm:DiagnosticsViewModel">
+
+    <!-- Icon button drawn with vector paths so it looks identical on Android and Windows. -->
+    <Border WidthRequest="48"
+            HeightRequest="48"
+            VerticalOptions="Center"
+            Padding="0"
+            Background="{StaticResource AppSurfaceRaisedBrush}"
+            Stroke="{StaticResource AppBorderBrush}"
+            StrokeThickness="1"
+            StrokeShape="RoundRectangle 8"
+            SemanticProperties.Description="{Binding L[Diag_Copy]}"
+            ToolTipProperties.Text="{Binding L[Diag_Copy]}">
+
+        <Border.GestureRecognizers>
+            <TapGestureRecognizer Command="{Binding CopyResultsCommand}" />
+        </Border.GestureRecognizers>
+
+        <!-- Greyed out until a diagnostics run has finished -->
+        <Border.Triggers>
+            <DataTrigger TargetType="Border" Binding="{Binding CanCopyResults}" Value="False">
+                <Setter Property="Opacity" Value="0.4" />
+            </DataTrigger>
+        </Border.Triggers>
+
+        <Grid WidthRequest="20" HeightRequest="20" HorizontalOptions="Center" VerticalOptions="Center">
+            <!-- clipboard -->
+            <Path IsVisible="{Binding ShowCopyIcon}"
+                  Aspect="Uniform"
+                  Stroke="#E6EDF7"
+                  StrokeThickness="2"
+                  StrokeLineCap="Round"
+                  StrokeLineJoin="Round"
+                  Data="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2 M9 2h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z" />
+
+            <!-- check mark, shown for a moment after copying -->
+            <Path IsVisible="{Binding IsCopied}"
+                  Aspect="Uniform"
+                  Stroke="#34D399"
+                  StrokeThickness="2.5"
+                  StrokeLineCap="Round"
+                  StrokeLineJoin="Round"
+                  Data="M20 6 L9 17 L4 12" />
+        </Grid>
+    </Border>
+</ContentView>
