@@ -26,12 +26,13 @@ public static class Strings
     {
         // Navigation
         ["Nav_Diagnostics"] = "Diagnostics",
-        ["Nav_Monitor"] = "Monitor",
-        ["Nav_Servers"] = "Servers",
+        ["Nav_Monitor"] = "Monitoring",
+        ["Nav_Servers"] = "Game servers",
         ["Nav_Settings"] = "Settings",
 
         // Common
         ["Common_Error"] = "Error",
+        ["Common_Cancel"] = "Cancel",
         ["Common_Open"] = "Open",
         ["Common_Closed"] = "Closed",
         ["Common_Success"] = "Success",
@@ -79,7 +80,7 @@ public static class Strings
         ["Card_LocalIp_Idle"] = "Internal",
 
         // Monitor
-        ["Monitor_Title"] = "Live monitor",
+        ["Monitor_Title"] = "Live site monitor",
         ["Monitor_Subtitle"] = "Service reachability, refreshed every 30 seconds",
         ["Monitor_Summary"] = "{0} of {1} online",
         ["Monitor_Checking"] = "Checking…",
@@ -111,13 +112,14 @@ public static class Strings
     private static IReadOnlyDictionary<string, string> Farsi { get; } = new Dictionary<string, string>
     {
         // Navigation
-        ["Nav_Diagnostics"] = "تشخیص",
-        ["Nav_Monitor"] = "پایش",
-        ["Nav_Servers"] = "سرورها",
+        ["Nav_Diagnostics"] = "تست",
+        ["Nav_Monitor"] = "تست سایتی",
+        ["Nav_Servers"] = "سرور بازی",
         ["Nav_Settings"] = "تنظیمات",
 
         // Common
         ["Common_Error"] = "خطا",
+        ["Common_Cancel"] = "انصراف",
         ["Common_Open"] = "باز",
         ["Common_Closed"] = "بسته",
         ["Common_Success"] = "موفق",
@@ -128,7 +130,7 @@ public static class Strings
         ["Common_NotFound"] = "یافت نشد",
 
         // Diagnostics
-        ["Diag_Title"] = "تشخیص شبکه",
+        ["Diag_Title"] = "تست شبکه",
         ["Diag_Subtitle"] = "بررسی اتصال، تأخیر و DNS",
         ["Diag_Connectivity"] = "اتصال اینترنت",
         ["Diag_Download"] = "دانلود",
@@ -150,11 +152,11 @@ public static class Strings
         ["Card_Tcp_Idle"] = "وضعیت پورت 80",
         ["Card_Tcp_Reachable"] = "پورت 80 در دسترس است",
         ["Card_Tcp_Refused"] = "اتصال برقرار نشد",
-        ["Card_Udp_Title"] = "آزمون UDP",
+        ["Card_Udp_Title"] = "اتصال UDP",
         ["Card_Udp_Idle"] = "پورت 53",
         ["Card_Udp_Active"] = "پورت 53 پاسخ داد",
         ["Card_Udp_Blocked"] = "UDP/DNS مسدود است",
-        ["Card_Dns_Title"] = "حل نام (DNS)",
+        ["Card_Dns_Title"] = "رزولوشن DNS",
         ["Card_Dns_Idle"] = "تأخیر / آدرس IP",
         ["Card_Dns_Resolved"] = "پاسخ از {0} در {1} ms",
         ["Card_Dns_NoAnswer"] = "پاسخی از {0} دریافت نشد",
@@ -165,7 +167,7 @@ public static class Strings
         ["Card_LocalIp_Idle"] = "داخلی",
 
         // Monitor
-        ["Monitor_Title"] = "پایش زنده",
+        ["Monitor_Title"] = "تست سایت ها ",
         ["Monitor_Subtitle"] = "دسترسی‌پذیری سرویس‌ها، به‌روزرسانی هر 30 ثانیه",
         ["Monitor_Summary"] = "{0} از {1} آنلاین",
         ["Monitor_Checking"] = "در حال بررسی…",

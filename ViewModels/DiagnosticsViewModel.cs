@@ -54,6 +54,7 @@ public sealed class DiagnosticsViewModel : LocalizedViewModel
         _traffic.Changed += (_, _) => MainThread.BeginInvokeOnMainThread(UpdateDataUsed);
 
         RunTestCommand = new AsyncRelayCommand(RunTestAsync);
+        ChooseDnsCommand = new AsyncRelayCommand(ChooseDnsAsync);
     }
 
     /// <summary>The live monitor, shown as a sidebar on desktop.</summary>
@@ -125,12 +126,24 @@ public sealed class DiagnosticsViewModel : LocalizedViewModel
 
     public AsyncRelayCommand RunTestCommand { get; }
 
+    /// <summary>Phone: opens a pick list for the DNS server.</summary>
+    public AsyncRelayCommand ChooseDnsCommand { get; }
+
     protected override void OnLanguageChanged()
     {
         foreach (var card in Cards)
             card.Refresh();
         OnPropertyChanged(nameof(InternetStatusText));
         OnPropertyChanged(nameof(RunButtonText));
+    }
+
+    private async Task ChooseDnsAsync()
+    {
+        var options = DnsServers.Select(d => $"{d.Name} · {d.Address}").ToList();
+        string? choice = await _dialogs.ChooseAsync(L["Diag_DnsServer"], L["Common_Cancel"], options);
+        int index = choice is null ? -1 : options.IndexOf(choice);
+        if (index >= 0)
+            SelectedDns = DnsServers[index];
     }
 
     private void UpdateDataUsed()

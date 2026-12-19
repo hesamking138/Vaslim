@@ -1,0 +1,23 @@
+# Build output
+bin/
+obj/
+publish/
+artifacts/
+
+# IDE / user files
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+
+# Signing material - never commit these
+*.keystore
+*.jks
+*.pfx
+*.snk
+keystore.properties
+
+# OS
+.DS_Store
+Thumbs.db

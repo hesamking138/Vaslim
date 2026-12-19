@@ -24,8 +24,8 @@
 		<ApplicationId>com.vaslim.vaslim</ApplicationId>
 
 		<!-- Versions -->
-		<ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
-		<ApplicationVersion>1</ApplicationVersion>
+		<ApplicationDisplayVersion>1.1.2</ApplicationDisplayVersion>
+		<ApplicationVersion>2026175</ApplicationVersion>
 
 		<!-- To develop, package, and publish an app to the Microsoft Store -->
 		<WindowsPackageType>None</WindowsPackageType>

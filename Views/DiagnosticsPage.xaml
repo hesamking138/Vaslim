@@ -67,7 +67,7 @@
 
             <!-- Header -->
             <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="12"
-                  Padding="{OnIdiom Desktop='32,24,32,12', Default='20,24,20,12'}">
+                  Padding="{OnIdiom Desktop='32,24,32,12', Default='20,16,20,8'}">
                 <VerticalStackLayout Spacing="2">
                     <Label Text="{Binding L[Diag_Title]}" Style="{StaticResource PageTitle}" />
                     <Label Text="{Binding L[Diag_Subtitle]}" Style="{StaticResource PageSubtitle}" />
@@ -83,14 +83,14 @@
             </Grid>
 
             <ScrollView Grid.Row="1">
-                <VerticalStackLayout Padding="{OnIdiom Desktop='32,8,32,24', Default='20,8,20,24'}"
-                                     Spacing="16"
+                <VerticalStackLayout Padding="{OnIdiom Desktop='32,8,32,24', Default='16,4,16,8'}"
+                                     Spacing="{OnIdiom Desktop=16, Default=8}"
                                      MaximumWidthRequest="{OnIdiom Desktop=960, Default=100000}"
                                      HorizontalOptions="{OnIdiom Desktop=Center, Default=Fill}">
 
                     <!-- Connectivity overview -->
-                    <Border Style="{StaticResource Card}">
-                        <VerticalStackLayout Spacing="14">
+                    <Border Style="{StaticResource Card}" Padding="{OnIdiom Desktop=16, Default=14}">
+                        <VerticalStackLayout Spacing="{OnIdiom Desktop=14, Default=8}">
                             <Label Text="{Binding L[Diag_Connectivity]}" Style="{StaticResource SectionLabel}" />
 
                             <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
@@ -130,8 +130,8 @@
                                 <Border Style="{StaticResource Card}"
                                         WidthRequest="{OnIdiom Desktop=280, Default=150}"
                                         Margin="{OnIdiom Desktop=8, Default=4}"
-                                        Padding="{OnIdiom Desktop=18, Default=14}">
-                                    <VerticalStackLayout Spacing="6">
+                                        Padding="{OnIdiom Desktop=18, Default=12}">
+                                    <VerticalStackLayout Spacing="{OnIdiom Desktop=6, Default=3}">
                                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                                             <Label Text="{Binding Title}" Style="{StaticResource CardTitle}"
                                                    LineBreakMode="TailTruncation" />
@@ -155,27 +155,6 @@
                             </DataTemplate>
                         </BindableLayout.ItemTemplate>
                     </FlexLayout>
-
-                    <!-- PHONE: controls at the end of the page -->
-                    <Border Style="{StaticResource Card}"
-                            IsVisible="{OnIdiom Desktop=False, Default=True}"
-                            Margin="0,8,0,0">
-                        <VerticalStackLayout Spacing="12">
-                            <Label Text="{Binding L[Diag_DnsServer]}" Style="{StaticResource SectionLabel}" />
-                            <CollectionView ItemsSource="{Binding DnsServers}"
-                                            SelectionMode="Single"
-                                            SelectedItem="{Binding SelectedDns}"
-                                            ItemTemplate="{StaticResource DnsChipTemplate}"
-                                            HeightRequest="58">
-                                <CollectionView.ItemsLayout>
-                                    <LinearItemsLayout Orientation="Horizontal" />
-                                </CollectionView.ItemsLayout>
-                            </CollectionView>
-                            <Button Text="{Binding RunButtonText}"
-                                    Command="{Binding RunTestCommand}"
-                                    Style="{StaticResource PrimaryButton}" />
-                        </VerticalStackLayout>
-                    </Border>
                 </VerticalStackLayout>
             </ScrollView>
 
@@ -203,6 +182,37 @@
                             Command="{Binding RunTestCommand}"
                             Style="{StaticResource PrimaryButton}"
                             VerticalOptions="Center" />
+                </Grid>
+            </Grid>
+
+            <!-- PHONE: compact pinned bar - DNS box + run button -->
+            <Grid Grid.Row="2"
+                  RowDefinitions="Auto,Auto"
+                  BackgroundColor="{StaticResource AppSurface}"
+                  IsVisible="{OnIdiom Desktop=False, Default=True}">
+                <BoxView Style="{StaticResource Divider}" />
+                <Grid Grid.Row="1" ColumnDefinitions="Auto,*" ColumnSpacing="10" Padding="16,10">
+                    <Border Style="{StaticResource Chip}"
+                            Margin="0"
+                            Padding="10,0"
+                            WidthRequest="96"
+                            HeightRequest="48">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ChooseDnsCommand}" />
+                        </Border.GestureRecognizers>
+                        <VerticalStackLayout VerticalOptions="Center" Spacing="0">
+                            <Label Text="{Binding SelectedDns.Name}" FontFamily="{DynamicResource AppFontSemibold}"
+                                   FontSize="13" LineBreakMode="TailTruncation" />
+                            <Label Text="{Binding SelectedDns.Address}" FontFamily="{StaticResource FontMono}"
+                                   Style="{StaticResource Caption}" FontSize="11" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Button Grid.Column="1"
+                            Text="{Binding RunButtonText}"
+                            Command="{Binding RunTestCommand}"
+                            Style="{StaticResource PrimaryButton}"
+                            HeightRequest="48" />
                 </Grid>
             </Grid>
         </Grid>
